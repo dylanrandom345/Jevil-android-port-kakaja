@@ -67,10 +67,8 @@ jobs:
 
       - name: Create Ipa
         run: |
-          brew install ldid
-          cd export/release/ios/build/Release-iphoneos/CodenameEngineLegacy.app
-          ldid -S../../../CodenameEngineLegacy/CodenameEngineLegacy.entitlements CodenameEngineLegacy
-          cd ..
+          cd export/release/ios/build/Release-iphoneos
+          codesign --force --sign - --entitlements ../../CodenameEngineLegacy/CodenameEngineLegacy.entitlements CodenameEngineLegacy.app
           mkdir Payload
           mv CodenameEngineLegacy.app Payload
           zip -r CodenameEngineLegacy.ipa Payload
