@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 jobs:
   iOS:
-    runs-on: macos-26
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@main
@@ -19,6 +19,18 @@ jobs:
           haxelib remove lime
           haxelib git lime https://github.com/th2l-devs/lime --quiet
           haxelib run lime rebuild hxcpp
+
+      - name: Pin Libraries
+        run: |
+          for lib in flixel flixel-addons hscript-improved flxanimate away3d; do
+            dir=".haxelib/$lib/git"
+            git -C "$dir" fetch --unshallow || true
+            rev=$(git -C "$dir" rev-list -n 1 --before="2025-06-01" HEAD)
+            echo "$lib -> $rev"
+            git -C "$dir" checkout -f "$rev"
+          done
+          haxelib --always set openfl git
+          haxelib list
 
       - name: Compile
         run: haxelib run lime build ios -nosign -final
