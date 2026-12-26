@@ -31,23 +31,31 @@ jobs:
           done
 
           dir=".haxelib/flixel/git"
-          git -C "$dir" fetch --unshallow || true
-          found=""
-          for c in $(git -C "$dir" rev-list --first-parent HEAD); do
-            if git -C "$dir" show "$c:haxelib.json" | grep -qE '"version": *"5\.3\.'; then found="$c"; break; fi
+          git -C "$dir" fetch https://github.com/FNF-CNE-Devs/flixel '+refs/heads/*:refs/remotes/devs/*' || true
+          echo "Ramas disponibles:"; git -C "$dir" branch -a
+          found=""; other=""
+          for c in $(git -C "$dir" rev-list --all --date-order); do
+            git -C "$dir" grep -q "makeSolid" "$c" -- flixel/FlxSprite.hx || continue
+            git -C "$dir" grep -q "createPost" "$c" -- flixel/FlxState.hx || continue
+            if [ -z "$other" ]; then other="$c"; fi
+            if git -C "$dir" show "$c:haxelib.json" | grep -qE '"version": *"5\.[23]\.'; then found="$c"; break; fi
           done
-          if [ -n "$found" ]; then
-            git -C "$dir" checkout -f "$found"
-          else
-            haxelib --always install flixel 5.3.0
-            haxelib --always set flixel 5.3.0
-          fi
+          found="${found:-$other}"
+          if [ -z "$found" ]; then echo "No se encontro el Flixel de Codename"; exit 1; fi
+          git -C "$dir" checkout -f "$found"
+          git -C "$dir" log -1 --format='Flixel elegido: %h %ad %s'
+          git -C "$dir" show HEAD:haxelib.json | grep version
           haxelib --always set openfl git
           haxelib list
 
       - name: Fix Old Imports
         run: |
           grep -rlE 'flixel\.system\.FlxSound' source .haxelib/flxanimate/git | xargs perl -pi -e 's/flixel\.system\.(FlxSound(Group)?)\b/flixel.sound.$1/g'
+          type=$(grep -ohE '__enterFrame\([A-Za-z_]+ *: *[A-Za-z]+' .haxelib/openfl/git/src/openfl/display/DisplayObjectContainer.hx | head -n 1 | sed 's/.*: *//')
+          echo "openfl usa __enterFrame($type)"
+          if [ -n "$type" ]; then
+            perl -pi -e "s/__enterFrame\(t:Int\)/__enterFrame(t:$type)/" source/funkin/backend/system/framerate/*.hx
+          fi
 
       - name: Compile
         run: haxelib run lime build ios -nosign -final
