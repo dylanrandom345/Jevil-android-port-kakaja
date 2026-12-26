@@ -57,6 +57,11 @@ jobs:
             perl -pi -e "s/__enterFrame\(t:Int\)/__enterFrame(t:$type)/" source/funkin/backend/system/framerate/*.hx
           fi
 
+      - name: Add Security Framework
+        run: |
+          perl -pi -e 's|</project>|\t<dependency name="Security.framework" if="ios" />\n</project>|' project.xml
+          grep -n "Security.framework" project.xml
+
       - name: Compile
         run: haxelib run lime build ios -nosign -final
 
