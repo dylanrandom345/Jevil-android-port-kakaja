@@ -39,6 +39,10 @@ jobs:
           haxelib --always set openfl git
           haxelib list
 
+      - name: Fix Old Imports
+        run: |
+          grep -rlE 'flixel\.system\.FlxSound' source .haxelib/flxanimate/git | xargs perl -pi -e 's/flixel\.system\.(FlxSound(Group)?)\b/flixel.sound.$1/g'
+
       - name: Compile
         run: haxelib run lime build ios -nosign -final
 
