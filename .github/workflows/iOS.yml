@@ -22,19 +22,25 @@ jobs:
 
       - name: Pin Libraries
         run: |
-          for lib in flixel hscript-improved flxanimate away3d; do
+          for lib in flixel-addons hscript-improved flxanimate away3d; do
             dir=".haxelib/$lib/git"
             git -C "$dir" fetch --unshallow || true
             rev=$(git -C "$dir" rev-list -n 1 --before="2025-06-01" HEAD)
             echo "$lib -> $rev"
             git -C "$dir" checkout -f "$rev"
           done
-          dir=".haxelib/flixel-addons/git"
-          rev=$(git -C "$dir" rev-list -n 1 --before="2025-06-01" origin/dev || true)
-          if [ -n "$rev" ]; then git -C "$dir" checkout -f "$rev"; fi
-          if ! grep -qE '"version": *"(3\.[3-9]|[4-9])' "$dir/haxelib.json"; then
-            haxelib --always install flixel-addons 3.3.0
-            haxelib --always set flixel-addons 3.3.0
+
+          dir=".haxelib/flixel/git"
+          git -C "$dir" fetch --unshallow || true
+          found=""
+          for c in $(git -C "$dir" rev-list --first-parent HEAD); do
+            if git -C "$dir" show "$c:haxelib.json" | grep -qE '"version": *"5\.3\.'; then found="$c"; break; fi
+          done
+          if [ -n "$found" ]; then
+            git -C "$dir" checkout -f "$found"
+          else
+            haxelib --always install flixel 5.3.0
+            haxelib --always set flixel 5.3.0
           fi
           haxelib --always set openfl git
           haxelib list
