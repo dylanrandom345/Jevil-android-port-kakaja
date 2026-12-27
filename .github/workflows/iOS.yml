@@ -88,6 +88,14 @@ jobs:
           grep -a -q GCKeyboard export/release/ios/build/Release-iphoneos/CodenameEngineLegacy.app/CodenameEngineLegacy || { echo "ERROR: el binario no incluye GCKeyboard"; exit 1; }
           echo "OK: el binario incluye GCKeyboard"
 
+      - name: Show Folder In Files App
+        run: |
+          plist=export/release/ios/build/Release-iphoneos/CodenameEngineLegacy.app/Info.plist
+          for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
+            /usr/libexec/PlistBuddy -c "Delete :$key" "$plist" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :$key bool true" "$plist"
+          done
+
       - name: Create Ipa
         run: |
           cd export/release/ios/build/Release-iphoneos
