@@ -50,6 +50,7 @@ jobs:
 
       - name: Lime With Keyboard Support
         run: |
+          export HAXELIB_PATH="$GITHUB_WORKSPACE/.haxelib"
           git clone --recursive --depth 1 --shallow-submodules --branch 8.2.2 https://github.com/openfl/lime "$HOME/lime-teclado"
           haxelib --always dev lime "$HOME/lime-teclado"
           haxelib --always install format --quiet
