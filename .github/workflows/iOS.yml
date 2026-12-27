@@ -48,6 +48,19 @@ jobs:
           haxelib --always set openfl git
           haxelib list
 
+      - name: Lime With Keyboard Support
+        run: |
+          git clone --recursive --depth 1 --shallow-submodules --branch 8.2.2 https://github.com/openfl/lime "$HOME/lime-teclado"
+          haxelib --always dev lime "$HOME/lime-teclado"
+          haxelib --always install format --quiet
+          haxelib --always install hxp --quiet
+          cd "$HOME/lime-teclado/project/lib"
+          find . -name pngpriv.h -exec sed -i '' 's/<fp\.h>/<math.h>/' {} +
+          find . -name zutil.h -exec sed -i '' 's/defined(MACOS) || defined(TARGET_OS_MAC)/defined(MACOS)/' {} +
+          cd "$GITHUB_WORKSPACE"
+          haxelib run lime rebuild tools
+          haxelib run lime rebuild ios
+
       - name: Fix Old Imports
         run: |
           grep -rlE 'flixel\.system\.FlxSound' source .haxelib/flxanimate/git | xargs perl -pi -e 's/flixel\.system\.(FlxSound(Group)?)\b/flixel.sound.$1/g'
@@ -64,6 +77,11 @@ jobs:
 
       - name: Compile
         run: haxelib run lime build ios -nosign -final
+
+      - name: Check Keyboard Support
+        run: |
+          grep -a -q GCKeyboard export/release/ios/build/Release-iphoneos/CodenameEngineLegacy.app/CodenameEngineLegacy || { echo "ERROR: el binario no incluye GCKeyboard"; exit 1; }
+          echo "OK: el binario incluye GCKeyboard"
 
       - name: Create Ipa
         run: |
