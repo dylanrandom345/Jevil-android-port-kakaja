@@ -71,6 +71,10 @@ jobs:
             perl -pi -e "s/__enterFrame\(t:Int\)/__enterFrame(t:$type)/" source/funkin/backend/system/framerate/*.hx
           fi
 
+      - name: Remove Old Vsync Call
+        run: |
+          perl -pi -e 's/^\s*return NativeCFFI\.lime_window_set_vsync\(handle, value\);\s*$/\n/' source/lime/_internal/backend/native/NativeWindow.hx
+
       - name: Add Security Framework
         run: |
           perl -pi -e 's|</project>|\t<dependency name="Security.framework" if="ios" />\n</project>|' project.xml
